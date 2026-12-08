@@ -2569,12 +2569,24 @@ document.addEventListener('DOMContentLoaded', () => {
     setLang(systemLang);
 });
 
-// ====== 背景粒子效果 ======
+// ====== 背景粒子效果（内容层装饰，随明暗外观自适应，尊重减弱动态设置） ======
 (function initParticles() {
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
     let animId;
+
+    // 明暗外观感知
+    const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let isDark = darkMq.matches;
+
+    function palette() {
+        // 深色：金色微光；浅色：暗金微粒，降低亮度与透明度上限
+        return isDark
+            ? { hueBase: 38, hueSpan: 20, sat: 60, light: 55, maxAlpha: 0.45 }
+            : { hueBase: 32, hueSpan: 14, sat: 65, light: 36, maxAlpha: 0.22 };
+    }
 
     function resize() {
         canvas.width = window.innerWidth;
@@ -2583,29 +2595,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resize();
     window.addEventListener('resize', resize);
+    darkMq.addEventListener('change', (e) => {
+        isDark = e.matches;
+        particles.forEach(reseedParticle);
+    });
 
     const PARTICLE_COUNT = 60;
+
+    function seedParticle(p) {
+        const pal = palette();
+        p.x = Math.random() * canvas.width;
+        p.y = Math.random() * canvas.height;
+        p.vx = (Math.random() - 0.5) * 0.15;
+        p.vy = (Math.random() - 0.5) * 0.15;
+        p.radius = Math.random() * 1.5 + 0.5;
+        p.alpha = Math.random() * pal.maxAlpha + 0.05;
+        p.alphaDir = (Math.random() - 0.5) * 0.003;
+        p.hue = pal.hueBase + Math.random() * pal.hueSpan;
+        return p;
+    }
+
+    function reseedParticle(p) { seedParticle(p); }
+
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-        particles.push({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            vx: (Math.random() - 0.5) * 0.15,
-            vy: (Math.random() - 0.5) * 0.15,
-            radius: Math.random() * 1.5 + 0.5,
-            alpha: Math.random() * 0.4 + 0.05,
-            alphaDir: (Math.random() - 0.5) * 0.003,
-            hue: 38 + Math.random() * 20
-        });
+        particles.push(seedParticle({}));
     }
 
     function draw() {
+        const pal = palette();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         const grd = ctx.createRadialGradient(
             canvas.width / 2, canvas.height, 0,
             canvas.width / 2, canvas.height, canvas.height * 0.6
         );
-        grd.addColorStop(0, 'rgba(200,164,90,0.03)');
+        grd.addColorStop(0, isDark ? 'rgba(200,164,90,0.04)' : 'rgba(199,154,46,0.05)');
         grd.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = grd;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2615,8 +2639,8 @@ document.addEventListener('DOMContentLoaded', () => {
             p.y += p.vy;
             p.alpha += p.alphaDir;
 
-            if (p.alpha <= 0.03 || p.alpha >= 0.45) p.alphaDir *= -1;
-            p.alpha = Math.max(0.03, Math.min(0.45, p.alpha));
+            if (p.alpha <= 0.03 || p.alpha >= pal.maxAlpha) p.alphaDir *= -1;
+            p.alpha = Math.max(0.03, Math.min(pal.maxAlpha, p.alpha));
 
             if (p.x < -10) p.x = canvas.width + 10;
             if (p.x > canvas.width + 10) p.x = -10;
@@ -2625,13 +2649,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ctx.beginPath();
             ctx.arc(p.x, p.y, Math.max(0.1, p.radius), 0, Math.PI * 2);
-            ctx.fillStyle = `hsla(${p.hue}, 60%, 55%, ${p.alpha})`;
+            ctx.fillStyle = `hsla(${p.hue}, ${pal.sat}%, ${pal.light}%, ${p.alpha})`;
             ctx.fill();
 
             if (p.radius > 1) {
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, Math.max(0.1, p.radius * 3), 0, Math.PI * 2);
-                ctx.fillStyle = `hsla(${p.hue}, 60%, 55%, ${p.alpha * 0.15})`;
+                ctx.fillStyle = `hsla(${p.hue}, ${pal.sat}%, ${pal.light}%, ${p.alpha * 0.15})`;
                 ctx.fill();
             }
         });
@@ -2639,12 +2663,18 @@ document.addEventListener('DOMContentLoaded', () => {
         animId = requestAnimationFrame(draw);
     }
 
-    draw();
+    // 减弱动态：只渲染一帧静态画面，不做循环动画
+    if (motionMq.matches) {
+        draw();
+        cancelAnimationFrame(animId);
+    } else {
+        draw();
+    }
 
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
             cancelAnimationFrame(animId);
-        } else {
+        } else if (!motionMq.matches) {
             draw();
         }
     });

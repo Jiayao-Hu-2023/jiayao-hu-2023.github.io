@@ -2,27 +2,29 @@
 <html lang="zh-CN" id="html-lang">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
     <title>The Book of Answers</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="lang-zh-cn">
 
-    <!-- 背景粒子 -->
+    <!-- 内容层 · 背景粒子 -->
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-    <!-- 顶部栏 -->
+    <!-- 功能层 · 顶部栏（Liquid Glass） -->
     <header>
         <div class="header-left">
-            <div class="logo-icon"><i class="fas fa-book-open"></i></div>
+            <div class="logo-icon"><i class="fas fa-book-open" aria-hidden="true"></i></div>
             <div class="logo-text-wrapper">
                 <div class="logo-text" data-i18n="title">答案之书</div>
-                <!-- <div class="logo-sub" data-i18n="subtitle">Book of Answers</div> -->
             </div>
         </div>
-        
+
         <!-- 语言选择器 -->
         <div class="language-selector">
             <select id="lang-select" aria-label="选择语言">
@@ -33,12 +35,12 @@
         </div>
     </header>
 
-    <!-- 对话区域 -->
+    <!-- 内容层 · 对话区域 -->
     <main id="chat-main">
         <div class="chat-container" id="chat-container">
             <!-- 欢迎区域 -->
             <div class="welcome" id="welcome">
-                <div class="welcome-orb"></div>
+                <div class="welcome-orb" aria-hidden="true"></div>
                 <h1 data-i18n="welcome_title">答案之书</h1>
                 <p data-i18n="welcome_desc">心中默念你的问题，然后在此写下。宇宙会为你翻到那一页，给出属于你的答案。</p>
                 <div class="hint-tags">
@@ -51,21 +53,21 @@
         </div>
     </main>
 
-    <!-- 底部输入区 -->
+    <!-- 功能层 · 底部输入栏（Liquid Glass） -->
     <footer>
         <div class="input-wrapper">
             <div class="input-box">
                 <textarea id="user-input" rows="1" placeholder="写下你心中的问题..." aria-label="输入你的问题" data-i18n="placeholder"></textarea>
             </div>
             <button class="send-btn" id="send-btn" aria-label="发送问题">
-                <i class="fas fa-arrow-up"></i>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i>
             </button>
         </div>
         <div class="footer-hint" data-i18n="footer_hint">翻阅答案之书，聆听内心的回响</div>
     </footer>
 
-    <!-- Toast -->
-    <div class="toast" id="toast"></div>
+    <!-- 功能层 · Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="script.js"></script>
 </body>
