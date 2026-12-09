@@ -105,9 +105,108 @@ Apple 的 Liquid Glass 只允许出现在**浮动功能层**，内容层一律�
 
 ```
 book-of-answers-redesign/
-├── index.html   # 结构（新增 color-scheme、安全区、aria 标注）
+├── index.html   # 结构（新增 color-scheme、安全区、aria 标注、极光背景层）
 ├── style.css    # 完整重写的设计系统
-└── script.js    # 业务逻辑保持不变，仅粒子效果适配主题/减弱动态
+└── script.js    # 业务逻辑保持不变，仅粒子效果适配主题/减弱动态 + 页码计数
 ```
 
 直接替换原仓库同名文件即可上线，无需其他依赖改动。
+
+---
+
+## 九、v2：iOS/macOS 质感与视觉个性强化
+
+依据新加载的 `materials.md`、`motion.md` 与 liquid-glass.md 的跨平台翻译规则。
+
+### 1. 玻璃层次质感（真实 Liquid Glass 复刻）
+
+- **极光流动背景**：三个大型柔光光斑（金 / 靛蓝 / 珊瑚，预模糊 radial-gradient，无实时滤镜开销）以 56–92s 周期缓慢漂移。玻璃材质需要底层有内容可折射——这是 iOS 玻璃质感的来源，也让粒子有了环境光。
+- **多层玻璃光影**：玻璃栏统一为四层结构
+  1. 半透明填充（浅色 66% / 深色 62%）
+  2. `backdrop-filter: blur(28px) saturate(1.5) brightness(1.04)`（饱和度提升来自 liquid-glass.md 跨平台翻译：1.2–1.5×）
+  3. `inset 0 1px 0` 顶部 1px 镜面高光内描边
+  4. 外部悬浮投影（环境深度）
+- **悬浮玻璃胶囊输入栏**：iOS 26 Messages 风格——底栏本身透明，输入胶囊独立悬浮，聚焦时胶囊边缘泛起金色微光（`focus-within`），发送键改为胶囊内圆形金色主操作（44px）。
+- **玻璃球签名元素**：球体高光（顶部镜面椭圆）+ 边缘反光（内阴影对）+ 环境投影 + 11s 缓慢流转光带。
+
+### 2. 流动动画（motion.md：有目的、简短、可关闭）
+
+| 动效 | 时长 | 位置 |
+| --- | --- | --- |
+| 极光漂移 | 56/74/92s 循环 | 内容层背景（环境动效，不抢焦点） |
+| 球体流转光带 | 11s 循环 | 欢迎区签名元素 |
+| 标题入场（字距收拢 + 失焦到聚焦） | 0.7s 一次 | 欢迎标题 |
+| 提示按钮交错入场 | 0.5s × 4 交错 0.08s | 欢迎区 |
+| **翻页入场**（perspective rotateX -14° → 0） | 0.6s 一次 | AI 答案出现时（签名时刻） |
+| 胶囊聚焦金光 | 0.3s | 输入栏 focus-within |
+
+高频交互（发送、悬停）保持轻量 scale 反馈，不加长动画；所有动效在 `prefers-reduced-motion` 下归零。
+
+### 3. 视觉个性：「书」的仪式感
+
+- **页码指示器**：每条答案前显示「— 第 N 页 — / Page N」（三语翻译），把随机答案变成"翻到的那一页"，回扣产品叙事。
+- **书页式答案卡**：AI 答案使用衬线字体（各语言沿用 Noto Serif 家族）、居中排版、加宽字距（0.015em）与纸张投影——与用户提问的无衬线金色淡染气泡形成「问题/答案」两种声音。
+- 翻页入场动画与页码互为呼应：答案不是"回复"，是被翻到的书页。
+
+### 4. 验证记录
+
+- `node --check script.js` 通过；CSS 括号 142/142 平衡；HTML 标签配对完整；极光层类名全部有对应样式。
+- 本地服务器 `http://127.0.0.1:8777` 渲染正常（工作台浏览器实测）。
+
+---
+
+## 十、v3：玻璃流动感强化 + Inter 字体体系
+
+依据 `references/hig/liquid-glass.md` 审查清单与 `motion.md`（动效有目的、简短、可关闭）。
+
+### 1. 玻璃「流动」三件套
+
+| 效果 | 实现方式 | 位置 | 依据 |
+| --- | --- | --- | --- |
+| **扫光带 sheen sweep** | 斜切光带每 14s / 18s 缓慢横扫一次（55% 时间静止，避免高频干扰） | 顶部玻璃栏、输入胶囊 | `liquid-glass.md › Restraint`：玻璃光效克制、只用于最重要的功能层 |
+| **指针镜面光斑 lensing** | `pointermove` 更新 `--mx/--my`，radial-gradient 高光随指针移动（rAF 节流） | 输入胶囊 | `liquid-glass.md › Apple's rules`：玻璃折射底层内容；`motion.md`：跟随手势的反馈 |
+| **聚焦液态沉降 capsuleSettle** | focus-within 一次性 0.985 → 1.008 → 1 弹性回弹 | 输入胶囊 | `materials.md`：Liquid Glass 对直接操作的触感回应 |
+
+### 2. 极光背景增流
+
+- 新增第四层 `aurora-d`：横贯屏幕的细长光带（120vmax、blur 28px），38s 缓慢漂移旋转，透明度呼吸 0.4–0.75，与三个光斑共同构成玻璃背后持续流动的可折射内容。
+
+### 3. 签名时刻 ·「墨迹未干」
+
+- AI 答案翻页落定 0.55s 后，一道金色掠光（`inkShimmer`，1.3s 一次性）扫过书页卡——与页码、翻页动画共同完成"翻到那一页"的仪式闭环。
+
+### 4. 字体体系：Latin 全面切换 Inter Family
+
+- `--font-body` 与三套语言映射全部改为 **Inter 优先**；利用 Inter 无 CJK 字形、逐字形回退的特性，Latin 用 Inter、简体继续 Noto Sans SC、繁体继续 Noto Sans TC——中文字体零改动。
+- **唯一例外**：大标题（欢迎区 Large Title 与顶栏书名）保留衬线展示体（en: Noto Serif / Georgia；zh: Noto Serif SC / TC）。
+- AI 答案卡：Latin 用 Inter；中文保留 Noto Serif 衬线以维持「书页」个性（同上逐字形混排）。
+- 字体链接补齐 Inter 600 字重；`SF Pro Text` 引用已全部移除（Inter 覆盖后不再依赖系统字体做 Latin）。
+
+### 5. 无障碍与性能守卫
+
+- `prefers-reduced-motion: reduce`：全局动画归零（sheen、lensing 高光静态、aurora、inkShimmer、capsuleSettle 全部停止）；JS 端 lensing 双重守卫（`matchMedia` 检查后直接 return）。
+- `prefers-reduced-transparency: reduce`：玻璃回退不透明材质的同时，`header::after`、`.input-wrapper::before/::after` 光效层 `display: none`——不透明表面上不再呈现玻璃光。
+- `backdrop-filter` 区域仍只有顶栏与输入胶囊两处（`liquid-glass.md`：玻璃区域少而小）。
+
+### 6. 验证记录（v3）
+
+- `node --check script.js` 通过；CSS 括号 166/166 平衡；`aurora-d`、四个新动画、`--mx` 均有对应实现；CSS 中 `SF Pro Text` 引用清零，`'Inter'` 引用 6 处。
+- 本地服务器 `http://127.0.0.1:8777` 200，工作台浏览器实测渲染。
+
+---
+
+## 十一、v4：细节修正（6 项）
+
+| # | 问题 | 修改 |
+| --- | --- | --- |
+| 1 | 语言下拉框偏窄 | `#lang-select` `min-width` 104 → **132px**；左右内边距 20/32px；下拉箭头 `right` 14 → 18px；紧凑断点 88 → 112px |
+| 2 | 发送箭头偏下 | 原因：Font Awesome 的 `svg` 带 `vertical-align: -0.125em`，在继承 `line-height: 1.47` 的行盒里整体下沉。修复：`.send-btn i` 改 `display: flex` 居中、`svg` 改 `display: block`；按钮加 `align-self: center` 相对输入行垂直居中（不再随 `flex-end` 下沉） |
+| 3 | 玻璃不够通透 | `--glass-bg` 浅色 0.66 → **0.46**、深色 0.62 → **0.44**；新增 `--glass-saturate: 1.8` 统一顶栏/胶囊/Toast/下拉框的饱和度（`liquid-glass.md › Cross-platform`：饱和度 1.2–1.5 为起点，此处取上限以补偿更低的填充不透明度） |
+| 4 | 答案未左对齐 | `.message.ai .msg-bubble` `text-align: center` → **left** |
+| 5 | 输入框不够立体 | 新增体量感令牌：顶亮底暗渐变填充（`--glass-top-grad` / `--glass-bottom-grad`）叠在玻璃底色上；底边描边加深（`--glass-edge-bottom`）；阴影改为内顶高光 + 内底暗边 + 三级投影（贴地影 / 近影 / 远影，`--capsule-shadow`）；发送键同样补内底暗边与金色投影 |
+| 6 | 答案斜向掠光多余 | 删除 `.message.ai .msg-bubble::after` 与 `inkShimmer` 关键帧（连同仅为其服务的 `position/overflow`） |
+
+### 验证记录（v4）
+
+- `node --check script.js` 通过；CSS 括号 163/163 平衡；`inkShimmer` 引用清零；答案卡 `text-align` 为 left；`#lang-select` `min-width: 132px`；`align-self: center` 生效。
+- 本地服务器 `http://127.0.0.1:8777` 200，工作台浏览器实测渲染。

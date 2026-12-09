@@ -12,6 +12,7 @@ const translations = {
         placeholder: '写下你心中的问题...',
         footer_hint: '翻阅答案之书，聆听内心的回响',
         divider_text: '答案之书',
+        page_label: '第 {n} 页',
         hint_questions: [
             '我应该换一份工作吗？',
             '他/她在想我吗？',
@@ -770,6 +771,7 @@ const translations = {
         placeholder: '寫下你心中的問題...',
         footer_hint: '翻閱答案之書，聆聽內心的回響',
         divider_text: '答案之書',
+        page_label: '第 {n} 頁',
         hint_questions: [
             '我應該換一份工作嗎？',
             '他/她在想我嗎？',
@@ -1529,6 +1531,7 @@ const translations = {
         placeholder: 'Write your question...',
         footer_hint: 'Open the Book of Answers, listen to the echo within',
         divider_text: 'The Book of Answers',
+        page_label: 'Page {n}',
         hint_questions: [
             'Should I change jobs?',
             'Is he/she thinking of me?',
@@ -2284,6 +2287,7 @@ let currentLang = 'zh-cn';
 let isTyping = false;
 let currentTypingEl = null;
 let chatHistory = [];
+let pageCount = 0;
 
 // ====== DOM 元素 ======
 const chatMain = document.getElementById('chat-main');
@@ -2442,7 +2446,8 @@ function addUserMessage(text) {
 function addAIMessage(text) {
     const divider = document.createElement('div');
     divider.className = 'divider-line';
-    divider.textContent = t('divider_text');
+    pageCount += 1;
+    divider.textContent = t('page_label').replace('{n}', pageCount);
     chatContainer.appendChild(divider);
 
     const msgDiv = document.createElement('div');
@@ -2677,5 +2682,25 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (!motionMq.matches) {
             draw();
         }
+    });
+})();
+
+// ====== 玻璃流动 · 指针跟随镜面光斑（lensing） ======
+// 仅在支持 hover 的指针设备启用；减弱动态时禁用（liquid-glass.md 审查清单第 5 条）
+(() => {
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const capsule = document.querySelector('.input-wrapper');
+    if (!capsule || !finePointer.matches || reducedMotion.matches) return;
+
+    let raf = null;
+    capsule.addEventListener('pointermove', (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+            const rect = capsule.getBoundingClientRect();
+            capsule.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`);
+            capsule.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`);
+            raf = null;
+        });
     });
 })();
