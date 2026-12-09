@@ -15,8 +15,8 @@ const translations = {
         page_label: '第 {n} 页',
         hint_questions: [
             '我应该换一份工作吗？',
-            '他/她在想我吗？',
-            '现在开始来得及吗？',
+            '他/她喜欢我吗？',
+            '现在开始找对象来得及吗？',
             '该不该主动一点？'
         ],
         answers: [
@@ -756,7 +756,8 @@ const translations = {
             '人生就像一场旅行，享受过程比到达目的地更重要。',
             '你嘴巴多毒，我才不在乎。',
             '一天一天贴近你的心，你开心，我安心。',
-            '一点一滴我都能感应，你是我最美的相信。'
+            '一点一滴我都能感应，你是我最美的相信。',
+            '我画地为牢啊。'
         ]
     },
     'zh-tw': {
@@ -766,7 +767,7 @@ const translations = {
         welcome_desc: '心中默念你的問題，然後在此寫下。宇宙會為你翻到那一頁，給出屬於你的答案。',
         hint_1: '我應該換一份工作嗎',
         hint_2: '他/她在想我嗎',
-        hint_3: '現在開始來得及嗎',
+        hint_3: '現在開始找對象來得及嗎',
         hint_4: '該不該主動一點',
         placeholder: '寫下你心中的問題...',
         footer_hint: '翻閱答案之書，聆聽內心的回響',
@@ -774,7 +775,7 @@ const translations = {
         page_label: '第 {n} 頁',
         hint_questions: [
             '我應該換一份工作嗎？',
-            '他/她在想我嗎？',
+            '他/她喜歡我嗎？',
             '現在開始來得及嗎？',
             '該不該主動一點？'
         ],
@@ -1515,7 +1516,8 @@ const translations = {
             '人生就像一場旅行，享受過程比到達目的地更重要。',
             '你嘴巴多毒，我才不在乎。',
             '一天一天貼近你的心，你開心，我安心。',
-            '一點一滴我都能感應，你是我最美的相信。'
+            '一點一滴我都能感應，你是我最美的相信。',
+            ' 我畫地為牢啊。'
         ]
 
     },
@@ -1534,8 +1536,8 @@ const translations = {
         page_label: 'Page {n}',
         hint_questions: [
             'Should I change jobs?',
-            'Is he/she thinking of me?',
-            'Is it too late to start?',
+            'Is he/she falling in love with me?',
+            'Is it too late to find a boyfriend/girlfriend?',
             'Should I be more proactive?'
         ],
         answers: [
@@ -2275,7 +2277,8 @@ const translations = {
             "Life is like a journey; enjoying the process is more important than reaching the destination.",
             "I don't care how harsh your words are.",
             "Day by day, I draw closer to your heart; when you are happy, I am at ease.",
-            "Little by little I can feel it all—you are my most beautiful belief."
+            "Little by little I can feel it all—you are my most beautiful belief.",
+            "You're selling yourself short."
         ]
     }
 };
